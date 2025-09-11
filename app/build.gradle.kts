@@ -5,6 +5,7 @@ plugins {
     id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
     kotlin("plugin.serialization") version "2.2.0"
+    alias(libs.plugins.google.gms.google.services)
 }
 
 android {
@@ -17,7 +18,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -42,6 +42,12 @@ android {
     }
 }
 
+configurations.all {
+    // Remove protobuf-java and Firebase’s old protolite
+    exclude(group = "com.google.protobuf", module = "protobuf-java")
+    exclude(group = "com.google.firebase", module = "protolite-well-known-types")
+}
+
 dependencies {
 
     implementation(libs.androidx.core.ktx)
@@ -52,6 +58,15 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth) {
+        exclude(group = "com.google.firebase", module = "protolite-well-known-types")
+    }
+    implementation(libs.firebase.firestore) {
+        exclude(group = "com.google.firebase", module = "protolite-well-known-types")
+    }
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -60,39 +75,52 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-    //hilt
+    // Hilt
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    //coil
+    // Coil
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
-    //navigation
+    // Navigation
     implementation(libs.androidx.navigation.compose)
     implementation(libs.jetbrains.kotlinx.serialization.json)
 
-
-    //ktor client
+    // Ktor Client
     implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.android) // Ktor Client for Android
-    implementation(libs.ktor.serialization.kotlinx.json) // JSON Serialization (for handling JSON responses)
-    implementation(libs.jetbrains.kotlinx.serialization.json)
-    implementation(libs.ktor.client.content.negotiation)// Content Negotiation (for automatic serialization)
-    implementation(libs.ktor.client.logging)// Logging (for debugging API requests and responses)
-    implementation(libs.slf4j.simple)// SLF4J Logger (for better logging support)
+    implementation(libs.ktor.client.android)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.client.logging)
+    implementation(libs.slf4j.simple)
 
-    //lottie animation
-    implementation (libs.lottie.compose)
+    // Lottie
+    implementation(libs.lottie.compose)
 
-    //constraint layout
-    implementation (libs.androidx.constraintlayout.compose)
+    // Constraint Layout
+    implementation(libs.androidx.constraintlayout.compose)
 
-    //swipe to refresh
+    // Swipe to refresh
     implementation(libs.accompanist.swiperefresh)
 
-    //permission
+    // Permission
     implementation(libs.accompanist.permissions.v0373)
 
+    // Protobuf (GTFS realtime bindings) → exclude old protobufs
+    implementation(libs.mobilitydata.gtfs.realtime.bindings) {
+        exclude(group = "com.google.protobuf", module = "protobuf-javalite")
+        exclude(group = "com.google.protobuf", module = "protobuf-lite")
+    }
+
+    // Force correct protobuf-javalite
+    implementation("com.google.protobuf:protobuf-javalite:4.32.0")
+
+    // Coroutines
+    implementation(libs.kotlinx.coroutines.android)
+
+    // Pager + indicator
+    implementation(libs.accompanist.pager)
+    implementation(libs.accompanist.pager.indicators)
 }
